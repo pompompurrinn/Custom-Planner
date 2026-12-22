@@ -21,6 +21,7 @@
         <div class="eyebrow" id="today-label">YOUR PERSONAL SPACE</div>
         <h1>My Planner</h1>
       </div>
+      <button type="button" class="icon-button" id="warm-toggle" aria-label="Blue light filter" aria-pressed="false">🌙</button>
       <button class="icon-button" id="settings-open" aria-label="Settings" title="Settings">⚙</button>
     </header>
 
@@ -43,11 +44,7 @@
           <button type="button" class="primary-button wide" id="day-add">+ Add to-do</button>
           
           <div id="task-list" class="task-list empty-state">Nothing on your list yet. Add a task to get started.</div>
-          <div class="toolbar">
-            <button class="text-button" id="save-template">Save this list as a template</button>
-            <button class="text-button" id="use-template">Use a template</button>
-            <button class="text-button" id="copy-day">Copy tasks from another day</button>
-          </div>
+          <div class="actions3"><button type="button" class="primary-button" id="save-template">Save template</button><button type="button" class="primary-button" id="use-template">Use template</button><button type="button" class="primary-button" id="copy-day">Copy tasks</button></div>
         </div>
         <div class="card notes" id="day-notes"><label class="important">★ Important<textarea rows="3" data-k="important" placeholder="Things you mustn’t miss"></textarea></label><label>Notes<textarea rows="4" data-k="notes" placeholder="Anything else"></textarea></label></div>
         <div class="card">
@@ -85,7 +82,7 @@
           <div><p class="eyebrow">YOUR RECORDS</p><h2>Trackers</h2></div>
           <button class="primary-button" id="new-tracker">+ New tracker</button>
         </div>
-        <div id="tracker-list" class="tracker-grid"></div>
+        <div class="card"><div class="calendar-toolbar"><button type="button" class="icon-button" id="trk-prev" aria-label="Previous week">‹</button><strong id="trk-label"></strong><button type="button" class="icon-button" id="trk-next" aria-label="Next week">›</button></div><div id="trk-grid"></div></div><div id="tracker-list" class="tracker-grid"></div>
         <div id="tracker-detail" class="card hidden"></div>
       </section>
 
@@ -106,7 +103,7 @@
         </div>
       </section>
     </main>
-    <footer>Private by design · Stored on this device · Version 7</footer>
+    <footer>Private by design · Stored on this device · Version 9</footer>
   </div>
 
   <dialog id="event-dialog">
@@ -174,6 +171,7 @@
       <label>Photo fade<input type="range" id="bg-fade" min="30" max="90"></label>
       <label>Logo picture<input type="file" id="logo-file" accept="image/*"></label>
       <button type="button" class="text-button" id="reset-look">Remove photo, logo and custom colours</button>
+      <label>Blue light filter<input type="range" id="warm" min="0" max="45" value="0"></label>
       <label>Accent colour<input type="color" id="accent-colour" value="#887768"></label>
       <p class="hint">Your colour choices are saved on this device.</p>
       <div class="dialog-actions"><button class="primary-button" value="default" id="settings-save">Save appearance</button></div>
@@ -194,6 +192,7 @@
     <div id="day-body"></div></dialog>
   <dialog id="task-dialog"><form method="dialog" id="task-edit"><div class="dialog-head"><h3 id="task-dialog-title">Edit to-do</h3><button class="icon-button" value="cancel" formnovalidate aria-label="Close">×</button></div><label>To-do<input id="edit-title" required maxlength="160"></label><div class="form-grid" id="edit-when"><label>Date<input type="date" id="edit-date"></label><div class="timefield">Time<div class="timebox"><input id="edit-time" inputmode="numeric" placeholder="e.g. 9:30" autocomplete="off" aria-label="Time"><button type="button" class="secondary-button ampm" id="edit-time-ap">AM</button></div></div></div><div class="dialog-actions"><button type="button" class="secondary-button" id="edit-delete">Delete</button><button class="primary-button" value="default">Save</button></div></form></dialog>
   <dialog id="template-dialog"><form method="dialog"><div class="dialog-head"><h3>Your templates</h3><button class="icon-button" value="cancel" aria-label="Close">×</button></div></form><p class="hint" id="template-hint"></p><div id="template-list"></div></dialog>
+  <div id="warm-layer"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
 </body>

@@ -1,6 +1,6 @@
 const DB_NAME="my-planner-db", DB_VERSION=1, STORE="records";
 let db, state={tasks:[],events:[],trackers:[],entries:[],templates:[],notes:{},settings:{theme:"warm",accent:"#887768"}};
-let currentDate=localDate(), calendarMonth=new Date(), selectedDate=localDate(), weekStart=null, pickMonth=new Date(), activeTracker=null, draggedTask=null;
+let currentDate=localDate(), calendarMonth=new Date(), selectedDate=localDate(), weekStart=null, trackWeek=null, pickMonth=new Date(), activeTracker=null, draggedTask=null;
 const $=id=>document.getElementById(id);
 const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
 function localDate(d=new Date()){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return `${y}-${m}-${day}`}
@@ -9,13 +9,15 @@ function prettyDate(s){return parseDate(s).toLocaleDateString(undefined,{weekday
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:"key"})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 function readAll(){return new Promise((resolve,reject)=>{const req=db.transaction(STORE).objectStore(STORE).getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 function write(key,value){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).put({key,value});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
-async function load(){db=await openDB();const rows=await readAll();for(const r of rows)state[r.key]=r.value;["tasks","events","trackers","entries","templates"].forEach(k=>state[k] ||= []);state.settings ||= {theme:"warm",accent:"#887768"};state.notes ||= {};applyTheme();renderAll()}
+async function load(){db=await openDB();const rows=await readAll();for(const r of rows)state[r.key]=r.value;["tasks","events","trackers","entries","templates"].forEach(k=>state[k] ||= []);state.settings ||= {theme:"warm",accent:"#887768"};state.notes ||= {};await migrateWeeks();applyTheme();renderAll()}
 async function save(key){await write(key,state[key])}
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2400)}
 const THEMES={warm:["#f4efe8","#fffdf9","#887768"],cool:["#eef1f4","#ffffff","#71869b"],sage:["#edf0e8","#fbfcf8","#788b70"],rose:["#f5eeee","#fffafa","#a77c83"],lavender:["#f0eef5","#fdfcff","#887da3"],pudding:["#fff0bd","#fffaea","#9a5b2e"],night:["#1d1b22","#2a2731","#8f7fb8"]};
 const isDark=c=>{const n=parseInt(c.slice(1),16);return((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000<140};
 const rgba=(c,a)=>{const n=parseInt(c.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
-function applyTheme(){const s=state.settings,t=THEMES[s.theme]||THEMES.warm,bg=s.bg||t[0],card=s.card||t[1],accent=s.accent||t[2],root=document.documentElement.style,ink=c=>isDark(c)?"#f5f1ea":"#302d29";
+async function migrateWeeks(){const fix=k=>{if(!/^W/.test(k))return k;const d=parseDate(k.slice(1));if(d.getDay()!==1)return k;d.setDate(d.getDate()-1);return "W"+localDate(d)};let a=false,b=false;
+state.tasks.forEach(t=>{const k=fix(t.date);if(k!==t.date){t.date=k;a=true}});for(const k of Object.keys(state.notes)){const n=fix(k);if(n!==k){state.notes[n]=state.notes[k];delete state.notes[k];b=true}}if(a)await save("tasks");if(b)await save("notes")}
+function applyTheme(){const level=+(state.settings.warm??25)||25,on=state.settings.warmOn??+state.settings.warm>0;document.documentElement.style.setProperty("--warm",on?level/100:0);$("warm").value=on?level:0;$("warm-toggle").setAttribute("aria-pressed",on);const s=state.settings,t=THEMES[s.theme]||THEMES.warm,bg=s.bg||t[0],card=s.card||t[1],accent=s.accent||t[2],root=document.documentElement.style,ink=c=>isDark(c)?"#f5f1ea":"#302d29";
 const vars={bg,surface:card,"surface-2":`color-mix(in srgb,${card},${ink(card)} 8%)`,text:ink(card),muted:`color-mix(in srgb,${ink(card)} 65%,${card})`,line:`color-mix(in srgb,${card},${ink(card)} 14%)`,"on-bg":ink(bg),accent,"accent-contrast":isDark(accent)?"#fff":"#222"};
 const extra={hint:["hint-colour","#9a928a"],important:["important-colour","#e0a526"],outline:["outline-colour",isDark(card)?"#77716a":"#b9ada0"],event:["event-colour","#b17d60"],task:["task-colour","#778b9a"],tracker:["tracker-colour","#82947a"]};
 for(const k in extra){const [id,def]=extra[k];vars[k]=$(id).value=s[k]||def}vars.line=vars.outline;
@@ -31,7 +33,7 @@ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className
 const btn=(text,fn,cls="text-button")=>{const b=el("button",cls,text);b.type="button";b.onclick=fn;return b};
 const tick=(on,label,fn)=>{const c=el("input");c.type="checkbox";c.checked=on;c.setAttribute("aria-label",label);c.onchange=()=>fn(c.checked);return c};
 const shortDate=(d,o={day:"numeric",month:"short"})=>d.toLocaleDateString(undefined,o);
-const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
+const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-x.getDay());return x};
 const weekKey=()=>"W"+localDate(weekStart), monthKey=()=>"M"+localDate(calendarMonth).slice(0,7);
 function tasksFor(date){return state.tasks.filter(t=>t.date===date).sort((a,b)=>a.order-b.order)}
 function renderAll(){currentDate=$("task-date").value||localDate();$("task-date").value=currentDate;weekStart||=monday(new Date());
@@ -70,8 +72,8 @@ function renderTodaySummary(){fill($("today-events"),eventsFor(currentDate).map(
 $("today-tracker-summary").innerHTML="";state.trackers.forEach(t=>{const es=state.entries.filter(e=>e.trackerId===t.id&&e.date===currentDate);if(es.length&&t.showOverall)$("today-tracker-summary").append(...es.map(e=>entryRow(t,e,t.name)));
 else if(!es.length&&t.tick)$("today-tracker-summary").append(blankTick(t,currentDate))})}
 function blankTick(t,date){const r=el("div","line");r.append(tick(false,"Mark as done",()=>{const e={id:uid(),trackerId:t.id,date,values:{},notes:""};setDone(t,e,true);state.entries.push(e);persist("entries")}),el("span","task-main",t.name),btn("+ Details",()=>openEntry(t,null,date)));return r}
-function monthGrid(box,month,selected,pick,dots){const y=month.getFullYear(),m=month.getMonth(),offset=(new Date(y,m,1).getDay()+6)%7;box.innerHTML="";
-"MTWTFSS".split("").forEach(x=>box.append(el("span","weekday",x)));
+function monthGrid(box,month,selected,pick,dots){const y=month.getFullYear(),m=month.getMonth(),offset=new Date(y,m,1).getDay();box.innerHTML="";
+"SMTWTFS".split("").forEach(x=>box.append(el("span","weekday",x)));
 for(let i=0;i<42;i++){const d=new Date(y,m,1-offset+i),ds=localDate(d),cell=btn("",()=>pick(ds),"day-cell"+(d.getMonth()!==m?" muted-day":"")+(ds===selected?" selected":"")+(ds===localDate()?" today":""));cell.append(el("span","day-number",d.getDate()));
 if(dots){const s=el("span","dots");[[state.events.some(e=>e.date===ds),"event"],[state.tasks.some(t=>t.date===ds),"task"],[state.entries.some(e=>e.date===ds&&state.trackers.some(t=>t.id===e.trackerId&&t.showOverall)),"tracker"]].forEach(([on,n])=>on&&s.append(el("i",`dot ${n}-dot`)));cell.append(s)}box.append(cell)}}
 function renderCalendar(){document.querySelector(".weekday-row")?.remove();$("month-label").textContent=shortDate(calendarMonth,{month:"long",year:"numeric"});monthGrid($("calendar-days"),calendarMonth,selectedDate,openDay,true);
@@ -83,7 +85,16 @@ if(on.includes("event")){out.append(el("h4","","Events"),...eventsFor(ds).map(ev
 if(on.includes("task")){out.append(el("h4","","To-dos"),...tasksFor(ds).map(t=>taskRow(t)),btn("+ Add to-do",()=>openTask(null,ds)),btn("Open this day’s list",()=>{$("day-dialog").close();$("task-date").value=ds;renderAll();switchTab("today")}))}
 if(on.includes("tracker")){out.append(el("h4","","Trackers"));if(!state.trackers.length)out.append(el("p","muted","No trackers yet."));state.trackers.forEach(t=>{const es=state.entries.filter(e=>e.trackerId===t.id&&e.date===ds);out.append(...es.map(e=>entryRow(t,e,t.name)));
 if(!es.length){if(t.tick)out.append(blankTick(t,ds));else out.append(btn(`+ ${t.name} entry`,()=>openEntry(t,null,ds)))}})}}
-function renderTrackers(){const wrap=$("tracker-list");wrap.innerHTML="";$("tracker-detail").classList.add("hidden");if(!state.trackers.length){wrap.append(el("div","card muted","You haven’t created any trackers yet."));return}
+function renderGrid(){trackWeek||=monday(new Date());const days=[...Array(7)].map((_,i)=>{const d=new Date(trackWeek);d.setDate(d.getDate()+i);return d});$("trk-label").textContent=`${shortDate(days[0])} – ${shortDate(days[6])}`;const g=$("trk-grid");g.innerHTML="";
+if(!state.trackers.length){g.append(el("p","muted","Add a tracker to see your week here."));return}
+g.append(el("span"),...days.map(d=>{const h=el("span","trk-head",shortDate(d,{weekday:"narrow"}));h.append(el("small","",d.getDate()));return h}));
+state.trackers.forEach(t=>{g.append(el("span","trk-name",t.name));days.forEach(d=>{const ds=localDate(d),es=state.entries.filter(e=>e.trackerId===t.id&&e.date===ds),e=es[0];
+const word=e?Object.entries(e.values||{}).filter(([k,v])=>k!=="Completed"&&v!=="").map(x=>x[1])[0]||e.notes:"";
+const text=es.length>1?es.length+"×":!e?"":word||(isDone(e)?"✓":t.tick||t.kind==="checklist"?"":"•");
+const c=btn(text,()=>{if(es.length>1)return openDay(ds);if(t.tick&&!e){const n={id:uid(),trackerId:t.id,date:ds,values:{},notes:""};setDone(t,n,true);state.entries.push(n);return persist("entries")}
+if(t.tick&&!word&&isDone(e)){state.entries=state.entries.filter(x=>x!==e);return persist("entries")}openEntry(t,e,ds)},"trk-cell");c.setAttribute("aria-label",`${t.name}, ${prettyDate(ds)}: ${text||"empty"}`);g.append(c)})})}
+const shiftTrack=n=>{trackWeek.setDate(trackWeek.getDate()+n);renderGrid()};$("trk-prev").onclick=()=>shiftTrack(-7);$("trk-next").onclick=()=>shiftTrack(7);
+function renderTrackers(){renderGrid();const wrap=$("tracker-list");wrap.innerHTML="";$("tracker-detail").classList.add("hidden");if(!state.trackers.length){wrap.append(el("div","card muted","You haven’t created any trackers yet."));return}
 state.trackers.forEach(t=>{const b=btn("",()=>openTracker(t.id),"tracker-card");b.append(el("strong","",t.name),el("span","",`${t.kind} · ${state.entries.filter(e=>e.trackerId===t.id).length} entries`));wrap.append(b)});if(activeTracker)openTracker(activeTracker)}
 function openTracker(id){activeTracker=id;const t=state.trackers.find(x=>x.id===id),box=$("tracker-detail");if(!t)return;box.classList.remove("hidden");box.innerHTML="";const head=el("div","card-title-row");head.append(el("h3","",t.name),btn("Settings",()=>openTrackerForm(t)),btn("+ Add entry",()=>openEntry(t),"primary-button"));box.append(head);
 const es=state.entries.filter(e=>e.trackerId===id).sort((a,b)=>b.date.localeCompare(a.date));if(!es.length)box.append(el("p","muted","No entries yet."));box.append(...es.map(e=>entryRow(t,e,prettyDate(e.date))))}
@@ -118,12 +129,14 @@ $("prev-month").onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()-1,1
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.go)));
 $("settings-open").onclick=()=>$("settings-dialog").showModal();$("settings-save").onclick=async e=>{e.preventDefault();$("settings-dialog").close();await save("settings");toast("Appearance saved")};
 const look=async(k,v)=>{state.settings[k]=v;applyTheme();await save("settings")};
+$("warm").oninput=e=>{const v=+e.target.value;state.settings.warmOn=v>0;if(v)state.settings.warm=v;applyTheme();save("settings")};
+$("warm-toggle").onclick=()=>look("warmOn",$("warm-toggle").getAttribute("aria-pressed")!=="true");
 $("theme-select").onchange=e=>{delete state.settings.bg;delete state.settings.card;delete state.settings.accent;look("theme",e.target.value)};
-for(const [id,k] of [["bg-colour","bg"],["card-colour","card"],["accent-colour","accent"],["pattern","pattern"],["bg-fade","fade"],["hint-colour","hint"],["important-colour","important"],["outline-colour","outline"],["event-colour","event"],["task-colour","task"],["tracker-colour","tracker"]])$(id).oninput=e=>look(k,e.target.value);
+for(const [id,k] of [["bg-colour","bg"],["card-colour","card"],["accent-colour","accent"],["pattern","pattern"],["bg-fade","fade"], ["hint-colour","hint"],["important-colour","important"],["outline-colour","outline"],["event-colour","event"],["task-colour","task"],["tracker-colour","tracker"]])$(id).oninput=e=>look(k,e.target.value);
 async function shrink(file,max,type){const img=await createImageBitmap(file),r=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*r;c.height=img.height*r;c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL(type,.85)}
 for(const [id,k,max,type] of [["bg-photo","photo",1600,"image/jpeg"],["logo-file","logo",512,"image/png"]])$(id).onchange=async e=>{const f=e.target.files[0];if(f)try{await look(k,await shrink(f,max,type))}catch{toast("Couldn’t read that picture")}e.target.value=""};
-$("reset-look").onclick=async()=>{for(const k of ["photo","logo","bg","card","accent","pattern","fade","hint","important","outline","event","task","tracker"])delete state.settings[k];applyTheme();await save("settings")};
+$("reset-look").onclick=async()=>{for(const k of ["photo","logo","bg","card","accent","pattern","fade","warm","warmOn","hint","important","outline","event","task","tracker"])delete state.settings[k];applyTheme();await save("settings")};
 $("export-data").onclick=()=>{const blob=new Blob([JSON.stringify({format:"my-planner-backup",version:1,exportedAt:new Date().toISOString(),data:state},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`my-planner-backup-${localDate()}.json`;a.click();URL.revokeObjectURL(url);$("backup-status").textContent="Backup exported. Save it somewhere safe, such as your Mac or Files."};
-$("import-file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(data.format!=="my-planner-backup"||!data.data)throw Error("This doesn't look like a My Planner backup.");if(!confirm("Import this backup? It will replace the planner data currently stored on this device."))return;state={...state,notes:{},...data.data};for(const k of ["tasks","events","trackers","entries","templates","notes","settings"])await save(k);applyTheme();renderAll();$("backup-status").textContent="Backup restored successfully."}catch(err){$("backup-status").textContent=err.message}e.target.value=""};
+$("import-file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(data.format!=="my-planner-backup"||!data.data)throw Error("This doesn't look like a My Planner backup.");if(!confirm("Import this backup? It will replace the planner data currently stored on this device."))return;state={...state,notes:{},...data.data};for(const k of ["tasks","events","trackers","entries","templates","notes","settings"])await save(k);await migrateWeeks();applyTheme();renderAll();$("backup-status").textContent="Backup restored successfully."}catch(err){$("backup-status").textContent=err.message}e.target.value=""};
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 load().catch(err=>{console.error(err);alert("Could not open local planner storage. Try opening the app in Safari or reinstalling the app files.")});

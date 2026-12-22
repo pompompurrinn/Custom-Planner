@@ -28,3 +28,15 @@ input::placeholder,textarea::placeholder{color:var(--hint);opacity:1}
 .wide{width:100%;margin-top:12px}.timefield{display:grid;gap:6px;font-size:12px;color:var(--muted);min-width:0}.timebox{display:flex;gap:6px}.timebox input{flex:1;min-width:0}.ampm{min-width:54px}
 #edit-when{grid-template-columns:1fr}input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}
 #tracker-list{margin-bottom:22px}#tracker-detail{padding:20px}#tracker-detail .card-title-row{flex-wrap:wrap;margin-bottom:14px;row-gap:12px}#tracker-detail .card-title-row h3{flex:1}#tracker-detail .line{padding:16px 0;flex-wrap:wrap}#tracker-detail .line .task-main{flex:1 0 100%}#tracker-detail .line input+.task-main{flex:1 0 calc(100% - 40px)}#tracker-detail .line button{margin-right:14px}
+
+#warm-layer{position:fixed;inset:0;background:#ff9a1f;mix-blend-mode:multiply;opacity:var(--warm,0);pointer-events:none;z-index:9999}
+dialog{filter:sepia(var(--warm,0)) saturate(calc(1 + var(--warm,0)))}
+.actions3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px}.actions3 button{font-size:12px;padding-left:4px;padding-right:4px}
+#trk-grid{display:grid;grid-template-columns:minmax(64px,1.6fr) repeat(7,minmax(0,1fr));margin-top:10px;border-top:1.5px solid var(--outline);border-left:1.5px solid var(--outline)}
+#trk-grid>*{border:0;border-right:1.5px solid var(--outline);border-bottom:1.5px solid var(--outline);min-height:40px;min-width:0;display:flex;align-items:center;justify-content:center;font-size:11px;padding:2px}
+.trk-head{flex-direction:column;font-weight:800}.trk-head small{font-weight:400}#trk-grid .trk-name{justify-content:flex-start;padding-left:5px;font-weight:700;overflow-wrap:anywhere}
+.trk-cell{display:block!important;background:none;color:var(--text);border-radius:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#trk-grid>p{grid-column:1/-1}
+#trk-grid{grid-template-columns:minmax(82px,2fr) repeat(7,minmax(0,1fr))}#trk-grid .trk-name{font-size:10.5px}
+
+#warm-toggle[aria-pressed=true]{background:var(--accent);color:var(--accent-contrast)}
