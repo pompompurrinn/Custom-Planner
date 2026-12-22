@@ -25,7 +25,7 @@ const p=patterns[s.pattern],layer=$("backdrop")||document.body.appendChild(Objec
 const fade=rgba(bg,(s.fade||60)/100);
 layer.style.background=s.photo?`linear-gradient(${fade},${fade}),url(${s.photo}) center/cover`:bg;
 if(p&&!s.photo){layer.style.backgroundImage=p[0];layer.style.backgroundSize=p[1]}
-$("logo").src=s.logo||"icons/icon-192.png";$("theme-select").value=s.theme;$("accent-colour").value=accent;$("bg-colour").value=bg;$("card-colour").value=card;$("pattern").value=s.pattern||"none";$("bg-fade").value=s.fade||60}
+$("logo").src=s.logo||"pudding-192.png";$("theme-select").value=s.theme;$("accent-colour").value=accent;$("bg-colour").value=bg;$("card-colour").value=card;$("pattern").value=s.pattern||"none";$("bg-fade").value=s.fade||60}
 function switchTab(tab){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+tab));if(tab==="calendar")renderCalendar();if(tab==="trackers")renderTrackers()}
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const btn=(text,fn,cls="text-button")=>{const b=el("button",cls,text);b.type="button";b.onclick=fn;return b};
