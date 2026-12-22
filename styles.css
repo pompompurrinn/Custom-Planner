@@ -8,3 +8,9 @@
 .line{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.line>span:first-child{flex:1}.line.done strong{text-decoration:line-through}
 .day-head{background:none;border:0;padding:0;color:var(--text);font-weight:700}.card.now{border:2px solid var(--accent)}.flag{border-left:4px solid #e0a526;padding:4px 9px;margin:8px 0;font-size:13px;white-space:pre-wrap}.flag.plain{border-color:var(--line)}
 .weekday{text-align:center;font-size:10px;color:var(--muted)}#day-body h4{margin:16px 0 4px}.date-line{display:flex;justify-content:space-between;align-items:center;gap:8px}#entry-fields{display:grid;gap:10px}
+
+input::placeholder,textarea::placeholder{color:var(--hint);opacity:1}
+.important textarea{border-left:5px solid var(--important)}.flag{border-left-color:var(--important)}.flag.plain{border-color:var(--line)}
+.card,.tracker-card,.tabs,.icon-button,.secondary-button,.primary-button,input,select,textarea,dialog{border:1.5px solid var(--outline)}
+.important textarea{border-left:5px solid var(--important)}
+.day-cell{border:1px solid var(--outline);font-weight:700}.day-cell.selected{border:2px solid var(--accent)}.weekday{font-weight:800;color:var(--text)}.day-head{font-weight:800}
