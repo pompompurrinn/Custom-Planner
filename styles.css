@@ -22,3 +22,5 @@ input::placeholder,textarea::placeholder{color:var(--hint);opacity:1}
 .calendar-grid .day-cell.selected{background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--accent)}
 .calendar-grid .day-cell.muted-day{opacity:1;color:var(--muted);font-weight:600}
 .calendar-grid .day-cell,.calendar-grid .day-cell.muted-day{font-weight:400}.calendar-grid .weekday{font-weight:800}
+.card:has(#calendar-days){border:0;box-shadow:none}
+.card,.card.now{border:0;box-shadow:none}.card.now .day-head{text-decoration:underline;text-underline-offset:4px}
