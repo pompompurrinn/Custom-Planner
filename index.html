@@ -40,12 +40,8 @@
         </div>
         <div class="card">
           <div class="card-title-row"><h3>To-do list</h3><span class="muted" id="task-count">0 tasks</span></div>
-          <form id="task-form" class="add-row">
-            <input id="task-title" required maxlength="160" placeholder="Add a task…" autocomplete="off">
-            <input id="task-time" type="time" aria-label="Optional time">
-            <button class="primary-button" type="submit">Add</button>
-          </form>
-          <p class="hint">Drag tasks to change their order. A time is optional.</p>
+          <button type="button" class="primary-button wide" id="day-add">+ Add to-do</button>
+          
           <div id="task-list" class="task-list empty-state">Nothing on your list yet. Add a task to get started.</div>
           <div class="toolbar">
             <button class="text-button" id="save-template">Save this list as a template</button>
@@ -61,7 +57,7 @@
         </div>
       </section>
 
-      <section class="view" id="view-week"><div class="calendar-toolbar"><button class="icon-button" id="prev-week" aria-label="Previous week">‹</button><h3 id="week-label"></h3><button class="icon-button" id="next-week" aria-label="Next week">›</button></div><div class="card"><h3>This week’s to-dos</h3><form class="quick-add" id="week-form"><input required maxlength="160" placeholder="Add a to-do…"><button class="primary-button">Add</button></form><div id="week-list"></div></div><div class="card notes" id="week-notes"><label class="important">★ Important<textarea rows="3" data-k="important" placeholder="Things you mustn’t miss"></textarea></label><label>Notes<textarea rows="4" data-k="notes" placeholder="Anything else"></textarea></label></div><div id="week-days"></div></section>
+      <section class="view" id="view-week"><div class="calendar-toolbar"><button class="icon-button" id="prev-week" aria-label="Previous week">‹</button><h3 id="week-label"></h3><button class="icon-button" id="next-week" aria-label="Next week">›</button></div><div class="card"><div class="calendar-grid" id="week-strip"></div></div><div class="card"><h3>This week’s to-dos</h3><button type="button" class="primary-button wide" id="week-add">+ Add to-do</button><div id="week-list"></div></div><div class="card notes" id="week-notes"><label class="important">★ Important<textarea rows="3" data-k="important" placeholder="Things you mustn’t miss"></textarea></label><label>Notes<textarea rows="4" data-k="notes" placeholder="Anything else"></textarea></label></div></section>
 
       <section class="view" id="view-calendar">
         <div class="section-heading">
@@ -81,7 +77,7 @@
           <div class="legend"><span><i class="dot event-dot"></i>Events</span><span><i class="dot task-dot"></i>Tasks</span><span><i class="dot tracker-dot"></i>Trackers</span></div>
         </div>
         <p class="hint">Tap a date to see everything on that day.</p>
-        <div class="card"><h3>This month’s to-dos</h3><form class="quick-add" id="month-form"><input required maxlength="160" placeholder="Add a to-do…"><button class="primary-button">Add</button></form><div id="month-list"></div></div><div class="card notes" id="month-notes"><label class="important">★ Important<textarea rows="3" data-k="important" placeholder="Things you mustn’t miss"></textarea></label><label>Notes<textarea rows="4" data-k="notes" placeholder="Anything else"></textarea></label></div>
+        <div class="card"><h3>This month’s to-dos</h3><button type="button" class="primary-button wide" id="month-add">+ Add to-do</button><div id="month-list"></div></div><div class="card notes" id="month-notes"><label class="important">★ Important<textarea rows="3" data-k="important" placeholder="Things you mustn’t miss"></textarea></label><label>Notes<textarea rows="4" data-k="notes" placeholder="Anything else"></textarea></label></div>
       </section>
 
       <section class="view" id="view-trackers">
@@ -110,7 +106,7 @@
         </div>
       </section>
     </main>
-    <footer>Private by design · Stored on this device · Version 6</footer>
+    <footer>Private by design · Stored on this device · Version 7</footer>
   </div>
 
   <dialog id="event-dialog">
@@ -120,9 +116,9 @@
       <label>Event name<input id="event-title" required maxlength="160" placeholder="Appointment, birthday…"></label>
       <div class="form-grid">
         <label>Date<input type="date" id="event-date" required></label>
-        <label>Time (optional)<input type="time" id="event-time"></label>
+        <div class="timefield">Time (optional)<div class="timebox"><input id="event-time" inputmode="numeric" placeholder="e.g. 9:30" autocomplete="off" aria-label="Time (optional)"><button type="button" class="secondary-button ampm" id="event-time-ap">AM</button></div></div>
       </div>
-      <label>End time (optional)<input type="time" id="event-end"></label>
+      <div class="timefield">End time (optional)<div class="timebox"><input id="event-end" inputmode="numeric" placeholder="e.g. 9:30" autocomplete="off" aria-label="End time (optional)"><button type="button" class="secondary-button ampm" id="event-end-ap">AM</button></div></div>
       <label>Details<textarea id="event-notes" rows="3" placeholder="Optional details"></textarea></label>
       <label class="checkline"><input type="checkbox" id="event-show-overall" checked> Show on overall calendar</label>
       <div class="dialog-actions"><button class="secondary-button" value="cancel" formnovalidate>Cancel</button><button class="primary-button" id="event-save" value="default">Save event</button></div>
@@ -196,7 +192,7 @@
   <dialog id="day-dialog"><form method="dialog"><div class="dialog-head"><h3 id="day-title"></h3><button class="icon-button" value="cancel" formnovalidate aria-label="Close">×</button></div></form>
     <div class="filter-row"><label><input type="checkbox" class="calendar-filter" value="event" checked> Events</label><label><input type="checkbox" class="calendar-filter" value="task" checked> To-dos</label><label><input type="checkbox" class="calendar-filter" value="tracker" checked> Trackers</label></div>
     <div id="day-body"></div></dialog>
-  <dialog id="task-dialog"><form method="dialog" id="task-edit"><div class="dialog-head"><h3>Edit to-do</h3><button class="icon-button" value="cancel" formnovalidate aria-label="Close">×</button></div><label>To-do<input id="edit-title" required maxlength="160"></label><div class="form-grid" id="edit-when"><label>Date<input type="date" id="edit-date"></label><label>Time<input type="time" id="edit-time"></label></div><div class="dialog-actions"><button type="button" class="secondary-button" id="edit-delete">Delete</button><button class="primary-button" value="default">Save</button></div></form></dialog>
+  <dialog id="task-dialog"><form method="dialog" id="task-edit"><div class="dialog-head"><h3 id="task-dialog-title">Edit to-do</h3><button class="icon-button" value="cancel" formnovalidate aria-label="Close">×</button></div><label>To-do<input id="edit-title" required maxlength="160"></label><div class="form-grid" id="edit-when"><label>Date<input type="date" id="edit-date"></label><div class="timefield">Time<div class="timebox"><input id="edit-time" inputmode="numeric" placeholder="e.g. 9:30" autocomplete="off" aria-label="Time"><button type="button" class="secondary-button ampm" id="edit-time-ap">AM</button></div></div></div><div class="dialog-actions"><button type="button" class="secondary-button" id="edit-delete">Delete</button><button class="primary-button" value="default">Save</button></div></form></dialog>
   <dialog id="template-dialog"><form method="dialog"><div class="dialog-head"><h3>Your templates</h3><button class="icon-button" value="cancel" aria-label="Close">×</button></div></form><p class="hint" id="template-hint"></p><div id="template-list"></div></dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
