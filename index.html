@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4efe8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="My Planner">
+  <meta name="description" content="A private, offline personal planner.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>My Planner</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <img id="logo" src="icons/icon-192.png" alt="">
+      <div class="brand">
+        <div class="eyebrow" id="today-label">YOUR PERSONAL SPACE</div>
+        <h1>My Planner</h1>
+      </div>
+      <button class="icon-button" id="settings-open" aria-label="Settings" title="Settings">⚙</button>
+    </header>
+
+    <nav class="tabs" aria-label="Main navigation">
+      <button class="tab active" data-tab="today">Today</button>
+      <button class="tab" data-tab="week">Week</button>
+      <button class="tab" data-tab="calendar">Calendar</button>
+      <button class="tab" data-tab="trackers">Trackers</button>
+      <button class="tab" data-tab="data">My data</button>
+    </nav>
+
+    <main>
+      <section class="view active" id="view-today">
+        <div class="section-heading">
+          <div><p class="eyebrow">YOUR DAY</p><h2 id="today-heading">Today</h2></div>
+          <input type="date" id="task-date" aria-label="Choose task date">
+        </div>
+        <div class="card">
+          <div class="card-title-row"><h3>To-do list</h3><span class="muted" id="task-count">0 tasks</span></div>
+          <form id="task-form" class="add-row">
+            <input id="task-title" required maxlength="160" placeholder="Add a task…" autocomplete="off">
+            <input id="task-time" type="time" aria-label="Optional time">
+            <button class="primary-button" type="submit">Add</button>
+          </form>
+          <p class="hint">Drag tasks to change their order. A time is optional.</p>
+          <div id="task-list" class="task-list empty-state">Nothing on your list yet. Add a task to get started.</div>
+          <div class="toolbar">
+            <button class="text-button" id="save-template">Save this list as a template</button>
+            <button class="text-button" id="use-template">Use a template</button>
+            <button class="text-button" id="copy-day">Copy tasks from another day</button>
+          </div>
+        </div>
+        <div class="card notes" id="day-notes"><label class="important">★ Important<textarea rows="3" data-k="important" placeholder="Things you mustn’t miss"></textarea></label><label>Notes<textarea rows="4" data-k="notes" placeholder="Anything else"></textarea></label></div>
+        <div class="card">
+          <div class="card-title-row"><h3>Quick view</h3><button class="text-button" data-go="calendar">Open calendar →</button></div>
+          <div id="today-events" class="compact-list"></div>
+          <div id="today-tracker-summary" class="compact-list"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-week"><div class="calendar-toolbar"><button class="icon-button" id="prev-week" aria-label="Previous week">‹</button><h3 id="week-label"></h3><button class="icon-button" id="next-week" aria-label="Next week">›</button></div><div class="card"><h3>This week’s to-dos</h3><form class="quick-add" id="week-form"><input required maxlength="160" placeholder="Add a to-do…"><button class="primary-button">Add</button></form><div id="week-list"></div></div><div class="card notes" id="week-notes"><label class="important">★ Important<textarea rows="3" data-k="important" placeholder="Things you mustn’t miss"></textarea></label><label>Notes<textarea rows="4" data-k="notes" placeholder="Anything else"></textarea></label></div><div id="week-days"></div></section>
+
+      <section class="view" id="view-calendar">
+        <div class="section-heading">
+          <div><p class="eyebrow">YOUR DATES</p><h2>Calendar</h2></div>
+          <button class="primary-button" id="add-event-open">+ Event</button>
+        </div>
+        <div class="card">
+          <div class="calendar-toolbar">
+            <button class="icon-button" id="prev-month" aria-label="Previous month">‹</button>
+            <h3 id="month-label"></h3>
+            <button class="icon-button" id="next-month" aria-label="Next month">›</button>
+          </div>
+          <div class="calendar-grid weekday-row">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+          <div class="calendar-grid" id="calendar-days"></div>
+          <div class="legend"><span><i class="dot event-dot"></i>Events</span><span><i class="dot task-dot"></i>Tasks</span><span><i class="dot tracker-dot"></i>Trackers</span></div>
+        </div>
+        <p class="hint">Tap a date to see everything on that day.</p>
+        <div class="card"><h3>This month’s to-dos</h3><form class="quick-add" id="month-form"><input required maxlength="160" placeholder="Add a to-do…"><button class="primary-button">Add</button></form><div id="month-list"></div></div><div class="card notes" id="month-notes"><label class="important">★ Important<textarea rows="3" data-k="important" placeholder="Things you mustn’t miss"></textarea></label><label>Notes<textarea rows="4" data-k="notes" placeholder="Anything else"></textarea></label></div>
+      </section>
+
+      <section class="view" id="view-trackers">
+        <div class="section-heading">
+          <div><p class="eyebrow">YOUR RECORDS</p><h2>Trackers</h2></div>
+          <button class="primary-button" id="new-tracker">+ New tracker</button>
+        </div>
+        <div id="tracker-list" class="tracker-grid"></div>
+        <div id="tracker-detail" class="card hidden"></div>
+      </section>
+
+      <section class="view" id="view-data">
+        <div class="section-heading"><div><p class="eyebrow">YOUR INFORMATION</p><h2>My data</h2></div></div>
+        <div class="card">
+          <h3>Backup and restore</h3>
+          <p class="muted">Your planner records are stored in this browser on this device. Export a backup regularly, especially before clearing browser data or changing phones.</p>
+          <div class="button-stack">
+            <button class="primary-button" id="export-data">Export all my data</button>
+            <label class="secondary-button file-label">Import a backup<input type="file" id="import-file" accept="application/json,.json"></label>
+          </div>
+          <p class="hint" id="backup-status" role="status"></p>
+        </div>
+        <div class="card">
+          <h3>How offline storage works</h3>
+          <p class="muted">After the app has been opened online once and installed to your Home Screen, its app files are cached for offline use. Records stay on this device. This is not a substitute for a backup.</p>
+        </div>
+      </section>
+    </main>
+    <footer>Private by design · Stored on this device</footer>
+  </div>
+
+  <dialog id="event-dialog">
+    <form method="dialog" id="event-form">
+      <div class="dialog-head"><h3 id="event-dialog-title">Add event</h3><button class="icon-button" value="cancel" formnovalidate aria-label="Close">×</button></div>
+      <input type="hidden" id="event-id">
+      <label>Event name<input id="event-title" required maxlength="160" placeholder="Appointment, birthday…"></label>
+      <div class="form-grid">
+        <label>Date<input type="date" id="event-date" required></label>
+        <label>Time (optional)<input type="time" id="event-time"></label>
+      </div>
+      <label>End time (optional)<input type="time" id="event-end"></label>
+      <label>Details<textarea id="event-notes" rows="3" placeholder="Optional details"></textarea></label>
+      <label class="checkline"><input type="checkbox" id="event-show-overall" checked> Show on overall calendar</label>
+      <div class="dialog-actions"><button class="secondary-button" value="cancel" formnovalidate>Cancel</button><button class="primary-button" id="event-save" value="default">Save event</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="tracker-dialog">
+    <form method="dialog" id="tracker-form">
+      <div class="dialog-head"><h3 id="tracker-dialog-title">Create a tracker</h3><button class="icon-button" value="cancel" formnovalidate aria-label="Close">×</button></div>
+      <label>Tracker name<input id="tracker-name" required maxlength="60" placeholder="e.g. Symptoms, Skincare"></label>
+      <label>What kind of tracker?
+        <select id="tracker-kind">
+          <option value="checklist">Simple daily checklist</option>
+          <option value="log">Documentation / journal</option>
+          <option value="rating">Rating / scale</option>
+          <option value="custom">Custom fields</option>
+        </select>
+      </label>
+      <label>Fields (comma-separated, for custom trackers)<input id="tracker-fields" placeholder="e.g. Severity, Location, Notes"></label>
+      <label class="checkline"><input type="checkbox" id="tracker-show-overall" checked> Show entries on overall calendar</label>
+      <label class="checkline"><input type="checkbox" id="tracker-tick"> Turn on “mark as done” ticks</label>
+      <div class="dialog-actions"><button class="secondary-button" value="cancel" formnovalidate>Cancel</button><button class="primary-button" id="tracker-create" value="default">Create tracker</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="entry-dialog">
+    <form method="dialog" id="entry-form">
+      <div class="dialog-head"><h3 id="entry-dialog-title">Add entry</h3><button class="icon-button" value="cancel" formnovalidate aria-label="Close">×</button></div>
+      <input type="hidden" id="entry-tracker-id">
+      <input type="hidden" id="entry-id"><div class="date-line"><span id="entry-date-text"></span><button type="button" class="secondary-button" id="entry-today">Today</button></div><input type="hidden" id="entry-date"><div class="calendar-toolbar"><button type="button" class="icon-button" id="pick-prev" aria-label="Previous month">‹</button><strong id="pick-label"></strong><button type="button" class="icon-button" id="pick-next" aria-label="Next month">›</button></div><div class="calendar-grid" id="pick-days"></div><label class="checkline" id="entry-done-row"><input type="checkbox" id="entry-done"> Mark as done</label>
+      <div id="entry-fields"></div>
+      <label>Notes (optional)<textarea id="entry-notes" rows="3" placeholder="Add details if you want…"></textarea></label>
+      <div class="dialog-actions"><button class="secondary-button" value="cancel" formnovalidate>Cancel</button><button class="primary-button" id="entry-save" value="default">Save entry</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="settings-dialog">
+    <form method="dialog" id="settings-form">
+      <div class="dialog-head"><h3>Appearance</h3><button class="icon-button" value="cancel" formnovalidate aria-label="Close">×</button></div>
+      <label>Colour theme
+        <select id="theme-select">
+          <option value="warm">Warm neutral</option>
+          <option value="cool">Cool neutral</option>
+          <option value="sage">Muted earthy</option>
+          <option value="rose">Soft rose</option>
+          <option value="lavender">Lavender</option><option value="pudding">Pudding</option><option value="night">Night</option>
+        </select>
+      </label>
+      <label>Background colour<input type="color" id="bg-colour"></label><label>Card colour<input type="color" id="card-colour"></label>
+      <label>Pattern<select id="pattern"><option value="none">None</option><option value="dots">Dots</option><option value="grid">Grid</option><option value="stripes">Stripes</option><option value="gingham">Gingham</option></select></label>
+      <label>Background photo<input type="file" id="bg-photo" accept="image/*"></label>
+      <label>Photo fade<input type="range" id="bg-fade" min="30" max="90"></label>
+      <label>Logo picture<input type="file" id="logo-file" accept="image/*"></label>
+      <button type="button" class="text-button" id="reset-look">Remove photo, logo and custom colours</button>
+      <label>Accent colour<input type="color" id="accent-colour" value="#887768"></label>
+      <p class="hint">Your colour choices are saved on this device.</p>
+      <div class="dialog-actions"><button class="primary-button" value="default" id="settings-save">Save appearance</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="copy-dialog">
+    <form method="dialog" id="copy-form">
+      <div class="dialog-head"><h3>Copy another day's tasks</h3><button class="icon-button" value="cancel" formnovalidate aria-label="Close">×</button></div>
+      <label>Copy tasks from<input type="date" id="copy-source-date" required></label>
+      <p class="hint">Tasks will be copied to the date currently selected on your daily list. Existing tasks won't be replaced.</p>
+      <div class="dialog-actions"><button class="secondary-button" value="cancel" formnovalidate>Cancel</button><button class="primary-button" id="copy-confirm" value="default">Copy tasks</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="day-dialog"><form method="dialog"><div class="dialog-head"><h3 id="day-title"></h3><button class="icon-button" value="cancel" formnovalidate aria-label="Close">×</button></div></form>
+    <div class="filter-row"><label><input type="checkbox" class="calendar-filter" value="event" checked> Events</label><label><input type="checkbox" class="calendar-filter" value="task" checked> To-dos</label><label><input type="checkbox" class="calendar-filter" value="tracker" checked> Trackers</label></div>
+    <div id="day-body"></div></dialog>
+  <dialog id="task-dialog"><form method="dialog" id="task-edit"><div class="dialog-head"><h3>Edit to-do</h3><button class="icon-button" value="cancel" formnovalidate aria-label="Close">×</button></div><label>To-do<input id="edit-title" required maxlength="160"></label><div class="form-grid" id="edit-when"><label>Date<input type="date" id="edit-date"></label><label>Time<input type="time" id="edit-time"></label></div><div class="dialog-actions"><button type="button" class="secondary-button" id="edit-delete">Delete</button><button class="primary-button" value="default">Save</button></div></form></dialog>
+  <dialog id="template-dialog"><form method="dialog"><div class="dialog-head"><h3>Your templates</h3><button class="icon-button" value="cancel" aria-label="Close">×</button></div></form><p class="hint" id="template-hint"></p><div id="template-list"></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
